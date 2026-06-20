@@ -1,0 +1,1 @@
+/usr/bin/c++ -fPIC -O3 -DNDEBUG -Wl,--dependency-file=CMakeFiles/secure_wipe_engine.dir/link.d -shared -Wl,-soname,libsecure_wipe_engine.so -o libsecure_wipe_engine.so CMakeFiles/secure_wipe_engine.dir/src/core/secure_wipe_engine.cpp.o  /usr/lib64/libssl.so /usr/lib64/libcrypto.so /usr/lib64/libjsoncpp.so

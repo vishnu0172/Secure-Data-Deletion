@@ -1,0 +1,20 @@
+{
+  "standard": "NIST SP 800-88 Rev 1",
+  "version": "1.0",
+  "timestamp": "2025-09-12T09:13:09.289693",
+  "device": "/home/Naveen/wipe_tests/demo_0.1GB_hdd.img",
+  "sanitization_level": "Clear",
+  "method": "single_overwrite",
+  "passes": 1,
+  "duration": "0.1 seconds",
+  "verification": {
+    "method": "sampling",
+    "samples": 10,
+    "passed": true,
+    "hash": "8ebd9cbbbc68d453246eaa80fd90ac04a6bc03eb279aec00db09b49667860193"
+  },
+  "compliance_statement": "This device has been sanitized using NIST Clear level procedures. The sanitization consisted of a single overwrite pass with pattern data.",
+  "certifying_software": "NIST-Compliant SecureProofWipe",
+  "guidance": "Suitable for data that is not considered sensitive. Protects against simple keyboard attacks.",
+  "signature": "9d130ee292cb48428ba8fb03d5c533f804c6048502e6dcffb4af62bf837c8b807b7297ab3d05d9261aafbb580948ebe08a728cb9a344df5ebc1d1d8d0f45db17"
+}

@@ -1,0 +1,20 @@
+# Core GUI Framework
+PyQt6>=6.5.0
+PyQt6-Qt6>=6.5.0
+
+# Windows-specific requirements (only installed on Windows)
+pywin32>=305; sys_platform == 'win32'
+wmi>=1.5.1; sys_platform == 'win32'
+
+# Build and packaging
+pyinstaller>=5.13.0
+
+# Development dependencies
+pytest>=7.4.0
+pytest-qt>=4.2.0
+black>=23.0.0
+flake8>=6.0.0
+
+# Optional - for enhanced performance
+numpy>=1.24.0
+psutil>=5.9.0

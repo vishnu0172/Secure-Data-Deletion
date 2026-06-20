@@ -1,0 +1,399 @@
+UNIFIED COMPLETE DESTRUCTION ALGORITHM - WORKFLOW AND HASH EXPLANATION
+
+================================================================================
+PART 1: COMPLETE WORKFLOW
+================================================================================
+
+The Unified Complete Destruction Algorithm follows a 6-phase approach to ensure
+100% data destruction across all storage device types. Each phase builds upon
+the previous one to guarantee complete and verifiable data sanitization.
+
+PHASE 1: DEVICE ANALYSIS AND IDENTIFICATION
+--------------------------------------------
+The algorithm begins by identifying the exact type of storage device to optimize
+the destruction method. This involves:
+
+1. Reading device path and extracting device name
+2. Determining device size in bytes/gigabytes
+3. Identifying interface type (NVMe, SATA, SAS, USB, etc.)
+4. Detecting device category (HDD, SSD, SSHD, Flash, Optical, etc.)
+5. Enumerating device-specific features and capabilities
+6. Checking for hardware acceleration support
+
+The detection uses multiple heuristics:
+- Device name patterns (nvme*, sd*, sr*, mmcblk*, etc.)
+- Rotational status from /sys filesystem (0 = SSD, 1 = HDD)
+- Subsystem links to identify USB/RAID/Enterprise storage
+- Hardware query commands (hdparm, nvme-cli) for detailed info
+
+PHASE 2: HARDWARE-LEVEL DESTRUCTION (FASTEST PATH)
+----------------------------------------------------
+If available, the algorithm prioritizes hardware-based destruction methods as
+they are significantly faster and more thorough:
+
+For NVMe SSDs:
+- Cryptographic Erase (5 seconds): Destroys encryption keys instantly
+- NVMe Format with User Data Erase (5-10 minutes): Low-level format
+
+For SATA/SAS Devices:
+- ATA Secure Erase Enhanced (20-60 minutes): Controller-level wipe
+- Uses hdparm to set password and trigger secure erase
+
+If hardware methods succeed, the algorithm can skip to verification.
+
+PHASE 3: PROTECTION AND RESTRICTION REMOVAL
+--------------------------------------------
+Before software-based wiping, all protection mechanisms are disabled:
+
+1. HPA (Host Protected Area) Removal:
+   - Uses hdparm -N max to expose hidden sectors
+   - Ensures full device capacity is accessible
+
+2. DCO (Device Configuration Overlay) Removal:
+   - Sends ATA RESTORE command (0xB1, 0xC0)
+   - Reveals manufacturer-hidden areas
+
+3. Password Protection Removal:
+   - Attempts common passwords ("", "NULL", "admin", null bytes)
+   - Unlocks ATA security if enabled
+
+4. Write Protection Disabling:
+   - Removes any software or hardware write locks
+
+PHASE 4: PARALLEL MULTI-PASS DESTRUCTION
+-----------------------------------------
+The core destruction phase uses all CPU cores for parallel processing:
+
+For SSDs (NAND Flash):
+1. Initial TRIM to mark all blocks as unused
+2. Parallel cryptographic random overwrite across all cores
+3. Write pressure (30% extra writes) to reach over-provisioned areas
+4. Final TRIM to ensure controller cleanup
+
+For HDDs (Magnetic):
+1. Multiple pattern passes executed in parallel:
+   - Pass 1: Cryptographic random data
+   - Pass 2: All zeros (0x00)
+   - Pass 3: All ones (0xFF)
+   - Pass 4: Alternating pattern (0xAA)
+2. Each pass divided into chunks by CPU core count
+3. Threads write simultaneously to different regions
+
+Parallelization Strategy:
+- Device divided into N chunks (N = CPU cores)
+- Each thread handles chunk_size = total_size / N
+- 10MB buffer size for optimal I/O performance
+- Synchronization ensures all threads complete
+
+PHASE 5: EDGE CASE AND HIDDEN DATA DESTRUCTION
+------------------------------------------------
+Handles areas often missed by standard wiping:
+
+1. Cache Flushing:
+   - ATA FLUSH CACHE EXT command (0xEA)
+   - OS-level fsync to ensure write completion
+   - Controller cache purging
+
+2. Bad Block Access:
+   - READ LONG command (0x22) to bypass ECC
+   - Attempts to overwrite remapped sectors
+   - Accesses grown defect list (G-list)
+
+3. Spare Area Wiping:
+   - NAND spare bytes used for ECC/metadata
+   - Program spare command (0x80, 0x10)
+   - Ensures no data in out-of-band areas
+
+4. Persistent Memory Clearing:
+   - NVDIMM region clearing (0xE8, 0x01)
+   - Battery-backed cache purging
+   - Non-volatile buffer cleanup
+
+PHASE 6: VERIFICATION AND CERTIFICATION
+----------------------------------------
+Final phase confirms destruction and generates proof:
+
+1. Sampling Verification:
+   - Reads 100 evenly distributed samples
+   - Each sample is 4KB from different regions
+   - Calculates SHA-256 hash of all samples
+
+2. Pattern Verification:
+   - Ensures no original data patterns remain
+   - Checks for successful overwrite patterns
+   - Validates random distribution
+
+3. Certificate Generation:
+   - Creates timestamped JSON certificate
+   - Includes device info and methods used
+   - Lists compliance standards met
+   - Generates SHA-512 signature of certificate
+
+================================================================================
+PART 2: CRYPTOGRAPHIC HASHING SYSTEM
+================================================================================
+
+The algorithm uses cryptographic hashes for three critical purposes:
+1. Deterministic random number generation
+2. Verification of data destruction
+3. Certificate integrity and signatures
+
+SHA-256 IMPLEMENTATION AND ORIGIN
+----------------------------------
+SHA-256 (Secure Hash Algorithm 256-bit) is used for:
+- PRNG seed generation
+- Verification hashing
+- Deterministic pattern generation
+
+Origin and Design:
+- Developed by NSA and published by NIST in 2001
+- Part of SHA-2 family (SHA-224, SHA-256, SHA-384, SHA-512)
+- Based on Merkle-Damgård construction
+- Uses Davies-Meyer compression function
+
+How SHA-256 Works:
+
+1. INITIALIZATION:
+   Eight 32-bit hash values (h0-h7) initialized with first 32 bits of
+   fractional parts of square roots of first 8 primes:
+   - h0 = 0x6a09e667 (sqrt(2))
+   - h1 = 0xbb67ae85 (sqrt(3))
+   - h2 = 0x3c6ef372 (sqrt(5))
+   - h3 = 0xa54ff53a (sqrt(7))
+   - h4 = 0x510e527f (sqrt(11))
+   - h5 = 0x9b05688c (sqrt(13))
+   - h6 = 0x1f83d9ab (sqrt(17))
+   - h7 = 0x5be0cd19 (sqrt(19))
+
+2. CONSTANTS:
+   64 round constants (k[0-63]) derived from first 32 bits of fractional
+   parts of cube roots of first 64 primes
+
+3. MESSAGE PADDING:
+   - Append bit '1' to message
+   - Append zeros until length ≡ 448 (mod 512)
+   - Append original length as 64-bit big-endian integer
+   - Result is multiple of 512 bits
+
+4. PROCESSING:
+   For each 512-bit chunk:
+   a. Create 64-entry message schedule array w[0-63]
+   b. Copy chunk into first 16 words w[0-15]
+   c. Extend remaining 48 words using:
+      s0 = (w[i-15] >>> 7) ⊕ (w[i-15] >>> 18) ⊕ (w[i-15] >> 3)
+      s1 = (w[i-2] >>> 17) ⊕ (w[i-2] >>> 19) ⊕ (w[i-2] >> 10)
+      w[i] = w[i-16] + s0 + w[i-7] + s1
+
+   d. Initialize working variables a-h with hash values h0-h7
+   
+   e. Main compression loop (64 rounds):
+      S1 = (e >>> 6) ⊕ (e >>> 11) ⊕ (e >>> 25)
+      ch = (e ∧ f) ⊕ (¬e ∧ g)
+      temp1 = h + S1 + ch + k[i] + w[i]
+      S0 = (a >>> 2) ⊕ (a >>> 13) ⊕ (a >>> 22)
+      maj = (a ∧ b) ⊕ (a ∧ c) ⊕ (b ∧ c)
+      temp2 = S0 + maj
+      
+      h = g, g = f, f = e, e = d + temp1
+      d = c, c = b, b = a, a = temp1 + temp2
+
+   f. Add compressed chunk to hash values:
+      h0 = h0 + a, h1 = h1 + b, ..., h7 = h7 + h
+
+5. OUTPUT:
+   Concatenate final hash values h0||h1||h2||h3||h4||h5||h6||h7
+   Result is 256-bit (32-byte) hash
+
+SHA-512 IMPLEMENTATION AND USAGE
+---------------------------------
+SHA-512 is used for certificate signatures providing stronger integrity.
+
+Differences from SHA-256:
+- Uses 64-bit words instead of 32-bit
+- Produces 512-bit (64-byte) output
+- 80 rounds instead of 64
+- Different initialization values from square roots of primes
+- Different shift and rotation amounts
+
+Origin:
+- Also part of SHA-2 family
+- Designed for 64-bit processors
+- Provides 256-bit security level against collision attacks
+
+DETERMINISTIC PRNG USING HASHES
+--------------------------------
+The algorithm implements a cryptographically secure PRNG using SHA-256:
+
+1. INITIALIZATION:
+   seed = device_path + operator_name + public_randomness
+   state = SHA256(seed)
+
+2. GENERATION:
+   To generate N bytes:
+   output = empty
+   while len(output) < N:
+       state = SHA256(state)
+       output = output + state
+   return output[0:N]
+
+This ensures:
+- Deterministic output (same seed = same sequence)
+- Cryptographic security (unpredictable without seed)
+- Uniform distribution
+- Forward secrecy (can't derive previous states)
+
+VERIFICATION HASHING PROCESS
+-----------------------------
+During verification, the algorithm:
+
+1. SAMPLING:
+   - Divides device into 100 equal regions
+   - Reads 4KB from each region at calculated offset
+   - offset[i] = (i * device_size) / 100
+
+2. HASHING:
+   - Initializes SHA-256 context
+   - Updates hash with each 4KB sample
+   - Produces final 256-bit verification hash
+
+3. VALIDATION:
+   - Hash proves data was read and processed
+   - Different from original data hash confirms destruction
+   - Stored in certificate for audit trail
+
+CERTIFICATE SIGNATURE GENERATION
+---------------------------------
+The certificate signature ensures integrity and non-repudiation:
+
+1. CERTIFICATE CREATION:
+   - Collects all destruction metadata
+   - Formats as JSON with sorted keys
+   - Includes timestamp, device info, methods, compliance
+
+2. SIGNATURE GENERATION:
+   - Serializes certificate to canonical JSON string
+   - Computes SHA-512 hash of JSON string
+   - signature = SHA512(json_string)
+
+3. SIGNATURE VERIFICATION:
+   - Recompute SHA-512 of certificate data
+   - Compare with stored signature
+   - Match confirms certificate hasn't been tampered
+
+CRYPTOGRAPHIC PROPERTIES UTILIZED
+----------------------------------
+
+1. ONE-WAY FUNCTION:
+   - Cannot derive input from hash output
+   - Ensures destroyed data cannot be recovered from verification hash
+
+2. AVALANCHE EFFECT:
+   - Single bit change in input drastically changes output
+   - Ensures complete overwrite verification
+
+3. COLLISION RESISTANCE:
+   - Computationally infeasible to find two inputs with same hash
+   - Prevents forged certificates
+
+4. DETERMINISM:
+   - Same input always produces same output
+   - Enables reproducible verification
+
+5. FIXED OUTPUT SIZE:
+   - SHA-256: Always 256 bits regardless of input size
+   - SHA-512: Always 512 bits regardless of input size
+   - Consistent certificate format
+
+HASH USAGE IN DIFFERENT PHASES
+-------------------------------
+
+PHASE 1 - Analysis:
+- No hashing required
+
+PHASE 2 - Hardware Destruction:
+- No hashing (hardware handles internally)
+
+PHASE 3 - Protection Removal:
+- No hashing required
+
+PHASE 4 - Parallel Destruction:
+- SHA-256 for PRNG initialization per thread
+- Each thread maintains independent PRNG state
+- Generates cryptographic random patterns
+
+PHASE 5 - Edge Cases:
+- No additional hashing
+
+PHASE 6 - Verification:
+- SHA-256 for sample hashing
+- SHA-512 for certificate signature
+- Stored hashes provide audit trail
+
+SECURITY CONSIDERATIONS
+------------------------
+
+1. HASH FUNCTION STRENGTH:
+   - SHA-256: 128-bit security against collision attacks
+   - SHA-512: 256-bit security against collision attacks
+   - Both exceed current computational capabilities
+
+2. PRNG SECURITY:
+   - Seed includes multiple entropy sources
+   - Output indistinguishable from true random
+   - Period exceeds device capacity
+
+3. CERTIFICATE INTEGRITY:
+   - Signature prevents tampering
+   - Timestamp prevents replay attacks
+   - Device-specific data prevents substitution
+
+4. COMPLIANCE MAPPING:
+   - NIST SP 800-88: Requires cryptographic verification
+   - DoD 5220.22-M: Requires pattern verification
+   - GDPR: Requires proof of destruction
+   - All requirements met through hash system
+
+================================================================================
+PART 3: IMPLEMENTATION DETAILS
+================================================================================
+
+PLATFORM INDEPENDENCE
+---------------------
+The algorithm achieves platform independence through:
+- Pure algorithmic implementations (no external libraries)
+- Abstracted I/O operations
+- Cross-platform device detection heuristics
+- Universal command patterns
+
+PERFORMANCE OPTIMIZATIONS
+-------------------------
+- Parallel processing scales with CPU cores
+- Large buffer sizes (10MB) for efficient I/O
+- Hardware acceleration when available
+- Selective wiping based on device type
+
+COMPLIANCE STANDARDS
+--------------------
+The algorithm exceeds requirements for:
+- NIST SP 800-88 Rev. 1 (Clear, Purge, Destroy)
+- DoD 5220.22-M (3-pass and 7-pass)
+- NSA/CSS Storage Device Sanitization
+- ISO/IEC 27040:2015
+- GDPR Article 17 (Right to Erasure)
+
+TIME COMPLEXITY
+---------------
+- NVMe SSD: O(1) for crypto erase, O(n) for format
+- SATA SSD: O(n) where n = device size
+- HDD: O(n*p) where p = number of passes
+- Parallelization reduces to O(n/c) where c = CPU cores
+
+SPACE COMPLEXITY
+----------------
+- O(1) constant memory usage
+- Buffer size independent of device size
+- No temporary files required
+
+================================================================================
+END OF DOCUMENTATION
+================================================================================

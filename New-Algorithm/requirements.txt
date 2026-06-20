@@ -1,0 +1,12 @@
+# New-Algorithm Python Dependencies
+# Core dependencies (all algorithms)
+psutil>=5.9.0
+
+# Required by ultimate_unified_algorithm.py
+qrcode[pil]>=7.4
+Pillow>=10.0.0
+numpy>=1.24.0
+
+# Testing
+pytest>=7.4.0
+pytest-mock>=3.11.0

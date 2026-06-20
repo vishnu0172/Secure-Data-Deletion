@@ -1,0 +1,24 @@
+{
+  "id": "F12E2D98F6997571",
+  "standard": "NIST SP 800-88 Rev. 1",
+  "timestamp": "2025-09-18T14:15:52.044808",
+  "device": "/tmp/tmppiuf5l5m",
+  "sanitization_type": "PURGE",
+  "device_category": "HARD_DISK_DRIVE",
+  "media_type": "MAGNETIC",
+  "methods": [
+    "triple_overwrite"
+  ],
+  "duration_minutes": 0.003791634241739909,
+  "verification": {
+    "method": "PURGE",
+    "verified": true,
+    "samples_checked": 100,
+    "residual_data_found": false
+  },
+  "compliance_level": "COMPLIANT",
+  "notes": [
+    "Data removed using dedicated sanitize commands",
+    "Infeasible to recover using state-of-art techniques"
+  ]
+}

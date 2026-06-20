@@ -1,0 +1,24 @@
+{
+  "id": "4359DEA9D9901D39",
+  "standard": "NIST SP 800-88 Rev. 1",
+  "timestamp": "2025-09-18T14:15:51.943898",
+  "device": "/tmp/tmp0g72amgq",
+  "sanitization_type": "CLEAR",
+  "device_category": "HARD_DISK_DRIVE",
+  "media_type": "MAGNETIC",
+  "methods": [
+    "overwrite_zeros"
+  ],
+  "duration_minutes": 0.0009096503257751465,
+  "verification": {
+    "method": "CLEAR",
+    "verified": true,
+    "samples_checked": 100,
+    "residual_data_found": false
+  },
+  "compliance_level": "COMPLIANT",
+  "notes": [
+    "Data removed from user-addressable storage",
+    "May be recoverable using laboratory techniques"
+  ]
+}

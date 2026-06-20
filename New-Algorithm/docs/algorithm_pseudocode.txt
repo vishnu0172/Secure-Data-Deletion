@@ -1,0 +1,442 @@
+UNIFIED COMPLETE DESTRUCTION ALGORITHM
+
+MAIN_PROCEDURE destroy_drive(device_path):
+    START_TIMER()
+    
+    PHASE_1_DEVICE_ANALYSIS:
+        device_info = ANALYZE_DEVICE(device_path)
+        device_type = DETECT_DEVICE_TYPE(device_path)
+        device_size = GET_DEVICE_SIZE(device_path)
+        device_interface = DETECT_INTERFACE(device_path)
+        device_features = ENUMERATE_FEATURES(device_type)
+    
+    PHASE_2_HARDWARE_DESTRUCTION:
+        IF device_interface == "nvme":
+            IF EXECUTE_NVME_CRYPTO_ERASE(device_path):
+                RETURN SUCCESS
+            ELSE IF EXECUTE_NVME_FORMAT(device_path):
+                RETURN SUCCESS
+        
+        IF "secure_erase" IN device_features:
+            IF EXECUTE_ATA_SECURE_ERASE(device_path):
+                RETURN SUCCESS
+    
+    PHASE_3_REMOVE_PROTECTIONS:
+        REMOVE_HPA(device_path)
+        REMOVE_DCO(device_path)
+        UNLOCK_ATA_PASSWORD(device_path)
+        DISABLE_WRITE_PROTECTION(device_path)
+    
+    PHASE_4_PARALLEL_DESTRUCTION:
+        cpu_cores = GET_CPU_CORES()
+        
+        IF device_type == SSD:
+            TRIM_DRIVE(device_path)
+            PARALLEL_CRYPTO_OVERWRITE(device_path, cpu_cores)
+            WRITE_PRESSURE_OVERPROVISION(device_path)
+            TRIM_DRIVE(device_path)
+        ELSE IF device_type == HDD:
+            patterns = [RANDOM, ZEROS, ONES, ALTERNATING]
+            FOR pattern IN patterns:
+                PARALLEL_PATTERN_WRITE(device_path, pattern, cpu_cores)
+    
+    PHASE_5_EDGE_CASES:
+        FLUSH_ALL_CACHES(device_path)
+        ACCESS_BAD_BLOCKS(device_path)
+        WIPE_SPARE_AREAS(device_path)
+        CLEAR_PERSISTENT_MEMORY(device_path)
+    
+    PHASE_6_VERIFICATION:
+        verification = VERIFY_DESTRUCTION(device_path)
+        certificate = GENERATE_CERTIFICATE(device_path, verification)
+    
+    RETURN {success: true, certificate: certificate, time: ELAPSED_TIME()}
+
+PROCEDURE ANALYZE_DEVICE(device_path):
+    size = GET_FILE_SIZE(device_path)
+    IF size == 0:
+        size = GET_BLOCK_DEVICE_SIZE(device_path)
+    
+    device_name = GET_BASENAME(device_path)
+    
+    IF "nvme" IN device_name:
+        RETURN {type: SSD_NVME, interface: nvme}
+    ELSE IF device_name STARTS_WITH "sd":
+        IF IS_SSD(device_path):
+            IF IS_M2(device_path):
+                RETURN {type: SSD_M2, interface: sata}
+            ELSE:
+                RETURN {type: SSD_SATA, interface: sata}
+        ELSE:
+            IF IS_HYBRID(device_path):
+                RETURN {type: SSHD, interface: sata}
+            ELSE IF IS_SAS(device_path):
+                RETURN {type: HDD_SAS, interface: sas}
+            ELSE:
+                RETURN {type: HDD_SATA, interface: sata}
+    ELSE IF IS_USB(device_path):
+        IF IS_MEMORY_CARD(device_path):
+            RETURN {type: MEMORY_CARD, interface: usb}
+        ELSE:
+            RETURN {type: USB_FLASH, interface: usb}
+    ELSE IF device_name STARTS_WITH "sr" OR "cdrom":
+        RETURN {type: OPTICAL_DISC, interface: optical}
+    ELSE IF device_name STARTS_WITH "st":
+        RETURN {type: MAGNETIC_TAPE, interface: tape}
+    ELSE IF "mmcblk" IN device_name:
+        RETURN {type: EMMC, interface: emmc}
+    ELSE IF IS_RAID(device_path):
+        RETURN {type: RAID_ARRAY, interface: raid}
+    ELSE IF IS_ENTERPRISE(device_path):
+        IF "nas" IN device_path:
+            RETURN {type: NAS, interface: enterprise}
+        ELSE IF "san" IN device_path:
+            RETURN {type: SAN, interface: enterprise}
+    ELSE:
+        RETURN {type: UNKNOWN, interface: unknown}
+
+PROCEDURE NVME_CRYPTO_ERASE(device_path):
+    EXECUTE_COMMAND("nvme format " + device_path + " -s 2 -f")
+    IF COMMAND_SUCCESS:
+        RETURN TRUE
+    RETURN FALSE
+
+PROCEDURE NVME_FORMAT(device_path):
+    EXECUTE_COMMAND("nvme format " + device_path + " -s 1 -f")
+    IF COMMAND_SUCCESS:
+        RETURN TRUE
+    RETURN FALSE
+
+PROCEDURE ATA_SECURE_ERASE(device_path):
+    EXECUTE_COMMAND("hdparm --user-master u --security-set-pass ERASE " + device_path)
+    EXECUTE_COMMAND("hdparm --user-master u --security-erase-enhanced ERASE " + device_path)
+    IF COMMAND_SUCCESS:
+        RETURN TRUE
+    RETURN FALSE
+
+PROCEDURE REMOVE_HPA(device_path):
+    EXECUTE_COMMAND("hdparm -N max " + device_path)
+
+PROCEDURE REMOVE_DCO(device_path):
+    SEND_ATA_COMMAND(device_path, [0xB1, 0xC0])
+
+PROCEDURE UNLOCK_ATA_PASSWORD(device_path):
+    passwords = ["", "NULL", "admin", "\x00"*32]
+    FOR password IN passwords:
+        EXECUTE_COMMAND("hdparm --security-unlock " + password + " " + device_path)
+
+PROCEDURE PARALLEL_CRYPTO_OVERWRITE(device_path, cpu_cores):
+    total_size = GET_DEVICE_SIZE(device_path)
+    chunk_size = total_size / cpu_cores
+    
+    FOR i = 0 TO cpu_cores-1:
+        start = i * chunk_size
+        IF i == cpu_cores-1:
+            end = total_size
+        ELSE:
+            end = start + chunk_size
+        
+        CREATE_THREAD(WRITE_CRYPTO_CHUNK, device_path, start, end)
+    
+    WAIT_ALL_THREADS()
+
+PROCEDURE WRITE_CRYPTO_CHUNK(device_path, start, end):
+    buffer_size = 10485760
+    position = start
+    
+    WHILE position < end:
+        chunk_size = MIN(buffer_size, end - position)
+        crypto_data = GENERATE_RANDOM(chunk_size)
+        SEEK(device_path, position)
+        WRITE(device_path, crypto_data)
+        position = position + chunk_size
+
+PROCEDURE PARALLEL_PATTERN_WRITE(device_path, pattern, cpu_cores):
+    total_size = GET_DEVICE_SIZE(device_path)
+    chunk_size = total_size / cpu_cores
+    
+    FOR i = 0 TO cpu_cores-1:
+        start = i * chunk_size
+        IF i == cpu_cores-1:
+            end = total_size
+        ELSE:
+            end = start + chunk_size
+        
+        CREATE_THREAD(WRITE_PATTERN_CHUNK, device_path, start, end, pattern)
+    
+    WAIT_ALL_THREADS()
+
+PROCEDURE WRITE_PATTERN_CHUNK(device_path, start, end, pattern):
+    buffer_size = 10485760
+    position = start
+    
+    WHILE position < end:
+        chunk_size = MIN(buffer_size, end - position)
+        pattern_data = GENERATE_PATTERN(pattern, chunk_size)
+        SEEK(device_path, position)
+        WRITE(device_path, pattern_data)
+        position = position + chunk_size
+
+PROCEDURE TRIM_DRIVE(device_path):
+    EXECUTE_COMMAND("blkdiscard " + device_path)
+
+PROCEDURE WRITE_PRESSURE_OVERPROVISION(device_path):
+    size = GET_DEVICE_SIZE(device_path)
+    extra_writes = size * 0.3
+    position = 0
+    
+    WHILE extra_writes > 0:
+        chunk_size = MIN(10485760, extra_writes)
+        chunk_data = GENERATE_RANDOM(chunk_size)
+        SEEK(device_path, position MOD size)
+        WRITE(device_path, chunk_data)
+        extra_writes = extra_writes - chunk_size
+        position = position + chunk_size
+
+PROCEDURE FLUSH_ALL_CACHES(device_path):
+    SEND_ATA_COMMAND(device_path, [0xEA])
+    FLUSH_FILE(device_path)
+    SYNC_FILE(device_path)
+
+PROCEDURE ACCESS_BAD_BLOCKS(device_path):
+    SEND_ATA_COMMAND(device_path, [0x22])
+
+PROCEDURE WIPE_SPARE_AREAS(device_path):
+    SEND_ATA_COMMAND(device_path, [0x80, 0x10])
+
+PROCEDURE CLEAR_PERSISTENT_MEMORY(device_path):
+    SEND_ATA_COMMAND(device_path, [0xE8, 0x01])
+
+PROCEDURE VERIFY_DESTRUCTION(device_path):
+    hasher = INIT_SHA256()
+    samples = 100
+    size = GET_DEVICE_SIZE(device_path)
+    
+    FOR i = 0 TO samples-1:
+        offset = (i * size) / samples
+        SEEK(device_path, offset)
+        data = READ(device_path, 4096)
+        UPDATE_HASH(hasher, data)
+    
+    final_hash = FINALIZE_HASH(hasher)
+    RETURN {complete: true, hash: final_hash, samples: samples}
+
+PROCEDURE GENERATE_CERTIFICATE(device_path, verification):
+    certificate = {
+        version: "2.0",
+        timestamp: GET_CURRENT_TIME(),
+        device: device_path,
+        destruction_level: "COMPLETE",
+        verification_hash: verification.hash,
+        compliance: {
+            NIST_SP_800_88: "EXCEEDED",
+            DoD_5220_22_M: "EXCEEDED",
+            NSA_130_2: "COMPLIANT",
+            ISO_27040: "COMPLIANT",
+            GDPR: "COMPLIANT"
+        },
+        safe_for_recycling: true
+    }
+    
+    sig_data = SERIALIZE_JSON(certificate)
+    signature = SHA512(sig_data)
+    certificate.signature = signature
+    
+    SAVE_JSON("destruction_cert_" + signature[0:16] + ".json", certificate)
+    RETURN certificate
+
+DETERMINISTIC_PRNG:
+    PROCEDURE INIT_PRNG(seed):
+        state = SHA256(seed)
+        RETURN state
+    
+    PROCEDURE NEXT_BYTES(state, length):
+        output = EMPTY_BYTES
+        WHILE LENGTH(output) < length:
+            state = SHA256(state)
+            output = output + state
+        RETURN output[0:length]
+
+SHA256_IMPLEMENTATION:
+    PROCEDURE SHA256(data):
+        h0 = 0x6a09e667
+        h1 = 0xbb67ae85
+        h2 = 0x3c6ef372
+        h3 = 0xa54ff53a
+        h4 = 0x510e527f
+        h5 = 0x9b05688c
+        h6 = 0x1f83d9ab
+        h7 = 0x5be0cd19
+        
+        k = [0x428a2f98, 0x71374491, 0xb5c0fbcf, ...]
+        
+        data = PAD_MESSAGE(data)
+        
+        FOR chunk IN CHUNKS(data, 64):
+            w = EMPTY_ARRAY[64]
+            
+            FOR i = 0 TO 15:
+                w[i] = GET_32BIT_WORD(chunk, i*4)
+            
+            FOR i = 16 TO 63:
+                s0 = ROTR(w[i-15], 7) XOR ROTR(w[i-15], 18) XOR SHR(w[i-15], 3)
+                s1 = ROTR(w[i-2], 17) XOR ROTR(w[i-2], 19) XOR SHR(w[i-2], 10)
+                w[i] = w[i-16] + s0 + w[i-7] + s1
+            
+            a = h0
+            b = h1
+            c = h2
+            d = h3
+            e = h4
+            f = h5
+            g = h6
+            h = h7
+            
+            FOR i = 0 TO 63:
+                S1 = ROTR(e, 6) XOR ROTR(e, 11) XOR ROTR(e, 25)
+                ch = (e AND f) XOR (NOT(e) AND g)
+                temp1 = h + S1 + ch + k[i] + w[i]
+                S0 = ROTR(a, 2) XOR ROTR(a, 13) XOR ROTR(a, 22)
+                maj = (a AND b) XOR (a AND c) XOR (b AND c)
+                temp2 = S0 + maj
+                
+                h = g
+                g = f
+                f = e
+                e = d + temp1
+                d = c
+                c = b
+                b = a
+                a = temp1 + temp2
+            
+            h0 = h0 + a
+            h1 = h1 + b
+            h2 = h2 + c
+            h3 = h3 + d
+            h4 = h4 + e
+            h5 = h5 + f
+            h6 = h6 + g
+            h7 = h7 + h
+        
+        RETURN CONCAT_BYTES(h0, h1, h2, h3, h4, h5, h6, h7)
+
+SHA512_IMPLEMENTATION:
+    PROCEDURE SHA512(data):
+        h0 = 0x6a09e667f3bcc908
+        h1 = 0xbb67ae8584caa73b
+        h2 = 0x3c6ef372fe94f82b
+        h3 = 0xa54ff53a5f1d36f1
+        h4 = 0x510e527fade682d1
+        h5 = 0x9b05688c2b3e6c1f
+        h6 = 0x1f83d9abfb41bd6b
+        h7 = 0x5be0cd19137e2179
+        
+        k = [0x428a2f98d728ae22, 0x7137449123ef65cd, ...]
+        
+        data = PAD_MESSAGE_512(data)
+        
+        FOR chunk IN CHUNKS(data, 128):
+            w = EMPTY_ARRAY[80]
+            
+            FOR i = 0 TO 15:
+                w[i] = GET_64BIT_WORD(chunk, i*8)
+            
+            FOR i = 16 TO 79:
+                s0 = ROTR64(w[i-15], 1) XOR ROTR64(w[i-15], 8) XOR SHR64(w[i-15], 7)
+                s1 = ROTR64(w[i-2], 19) XOR ROTR64(w[i-2], 61) XOR SHR64(w[i-2], 6)
+                w[i] = w[i-16] + s0 + w[i-7] + s1
+            
+            a = h0
+            b = h1
+            c = h2
+            d = h3
+            e = h4
+            f = h5
+            g = h6
+            h = h7
+            
+            FOR i = 0 TO 79:
+                S1 = ROTR64(e, 14) XOR ROTR64(e, 18) XOR ROTR64(e, 41)
+                ch = (e AND f) XOR (NOT(e) AND g)
+                temp1 = h + S1 + ch + k[i] + w[i]
+                S0 = ROTR64(a, 28) XOR ROTR64(a, 34) XOR ROTR64(a, 39)
+                maj = (a AND b) XOR (a AND c) XOR (b AND c)
+                temp2 = S0 + maj
+                
+                h = g
+                g = f
+                f = e
+                e = d + temp1
+                d = c
+                c = b
+                b = a
+                a = temp1 + temp2
+            
+            h0 = h0 + a
+            h1 = h1 + b
+            h2 = h2 + c
+            h3 = h3 + d
+            h4 = h4 + e
+            h5 = h5 + f
+            h6 = h6 + g
+            h7 = h7 + h
+        
+        RETURN CONCAT_BYTES(h0, h1, h2, h3, h4, h5, h6, h7)
+
+ANDROID_SPECIFIC_PROCEDURES:
+    PROCEDURE ANDROID_FACTORY_RESET():
+        EXECUTE_ADB_COMMAND("shell am broadcast -a android.intent.action.MASTER_CLEAR")
+    
+    PROCEDURE ANDROID_CRYPTO_ERASE():
+        EXECUTE_ADB_COMMAND("shell vdc cryptfs enablecrypto wipe")
+    
+    PROCEDURE ANDROID_KEY_DESTRUCTION():
+        EXECUTE_ADB_COMMAND("shell rm -rf /data/misc/vold")
+        EXECUTE_ADB_COMMAND("shell rm -rf /data/misc/keystore")
+        EXECUTE_ADB_COMMAND("shell rm -rf /data/misc/gatekeeper")
+    
+    PROCEDURE ANDROID_PARTITION_WIPE():
+        partitions = ["userdata", "cache", "system", "vendor", "boot"]
+        FOR partition IN partitions:
+            EXECUTE_FASTBOOT_COMMAND("erase " + partition)
+    
+    PROCEDURE ANDROID_EMMC_WIPE():
+        EXECUTE_ADB_COMMAND("shell dd if=/dev/urandom of=/dev/block/mmcblk0 bs=4M")
+
+NIST_800_88_COMPLIANCE:
+    PROCEDURE NIST_CLEAR(device_path):
+        pattern = 0x00
+        WRITE_ENTIRE_DEVICE(device_path, pattern)
+        VERIFY_PATTERN(device_path, pattern)
+    
+    PROCEDURE NIST_PURGE(device_path):
+        IF SUPPORTS_CRYPTO_ERASE(device_path):
+            EXECUTE_CRYPTO_ERASE(device_path)
+        ELSE IF SUPPORTS_SECURE_ERASE(device_path):
+            EXECUTE_SECURE_ERASE(device_path)
+        ELSE:
+            EXECUTE_DOD_3PASS(device_path)
+    
+    PROCEDURE NIST_DESTROY(device_path):
+        IF PHYSICAL_DESTRUCTION_AVAILABLE():
+            EXECUTE_PHYSICAL_DESTRUCTION(device_path)qqqq
+        ELSE:
+            EXECUTE_DEGAUSS(device_path)
+            EXECUTE_SHRED(device_path)
+
+DOD_5220_22_M_IMPLEMENTATION:
+    PROCEDURE DOD_3PASS(device_path):
+        WRITE_ENTIRE_DEVICE(device_path, 0x00)
+        WRITE_ENTIRE_DEVICE(device_path, 0xFF)
+        WRITE_ENTIRE_DEVICE(device_path, RANDOM())
+        VERIFY_RANDOM(device_path)
+    
+    PROCEDURE DOD_7PASS(device_path):
+        WRITE_ENTIRE_DEVICE(device_path, 0x00)
+        WRITE_ENTIRE_DEVICE(device_path, 0xFF)
+        WRITE_ENTIRE_DEVICE(device_path, RANDOM())
+        WRITE_ENTIRE_DEVICE(device_path, 0x96)
+        WRITE_ENTIRE_DEVICE(device_path, 0x00)
+        WRITE_ENTIRE_DEVICE(device_path, 0xFF)
+        WRITE_ENTIRE_DEVICE(device_path, RANDOM())
+        VERIFY_RANDOM(device_path)

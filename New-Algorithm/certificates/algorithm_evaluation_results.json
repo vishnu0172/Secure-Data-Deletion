@@ -1,0 +1,155 @@
+{
+  "timestamp": "2025-09-18T14:15:50.908367",
+  "algorithms_tested": [
+    {
+      "algorithm": "ReusableSecureWipe",
+      "modes_tested": {
+        "QUICK": {
+          "success": true,
+          "time_taken": 0.14130091667175293,
+          "drive_reusable": true,
+          "health_maintained": true,
+          "data_wiped": false,
+          "recoverable_sectors": 1,
+          "methods_applied": [
+            "single_pass_zero"
+          ]
+        },
+        "SECURE": {
+          "success": true,
+          "time_taken": 0.13991999626159668,
+          "drive_reusable": true,
+          "health_maintained": true,
+          "data_wiped": false,
+          "recoverable_sectors": 1,
+          "methods_applied": [
+            "nist_800_88_clear"
+          ]
+        },
+        "PURGE": {
+          "success": true,
+          "time_taken": 0.24600601196289062,
+          "drive_reusable": true,
+          "health_maintained": true,
+          "data_wiped": false,
+          "recoverable_sectors": 1,
+          "methods_applied": [
+            "nist_800_88_purge",
+            "multi_pass"
+          ]
+        }
+      },
+      "overall_success": false
+    },
+    {
+      "algorithm": "UnifiedMultiDeviceDestruction",
+      "success": true,
+      "time_taken": 0.20371580123901367,
+      "data_wiped": true,
+      "methods_applied": [
+        "secure_erase",
+        "dod_overwrite",
+        "bad_block_destruction"
+      ],
+      "compliance": [
+        "NIST_800-88_PURGE",
+        "DOD_5220.22-M",
+        "PCI-DSS",
+        "HIPAA"
+      ]
+    },
+    {
+      "algorithm": "NIST80088Sanitization",
+      "levels_tested": {
+        "CLEAR": {
+          "success": true,
+          "time_taken": 0.0610957145690918,
+          "data_wiped": true,
+          "methods_applied": [
+            "overwrite_zeros"
+          ],
+          "compliance": {
+            "id": "4359DEA9D9901D39",
+            "standard": "NIST SP 800-88 Rev. 1",
+            "timestamp": "2025-09-18T14:15:51.943898",
+            "device": "/tmp/tmp0g72amgq",
+            "sanitization_type": "CLEAR",
+            "device_category": "HARD_DISK_DRIVE",
+            "media_type": "MAGNETIC",
+            "methods": [
+              "overwrite_zeros"
+            ],
+            "duration_minutes": 0.0009096503257751465,
+            "verification": {
+              "method": "CLEAR",
+              "verified": true,
+              "samples_checked": 100,
+              "residual_data_found": false
+            },
+            "compliance_level": "COMPLIANT",
+            "notes": [
+              "Data removed from user-addressable storage",
+              "May be recoverable using laboratory techniques"
+            ]
+          }
+        },
+        "PURGE": {
+          "success": true,
+          "time_taken": 0.24019074440002441,
+          "data_wiped": true,
+          "methods_applied": [
+            "triple_overwrite"
+          ],
+          "compliance": {
+            "id": "F12E2D98F6997571",
+            "standard": "NIST SP 800-88 Rev. 1",
+            "timestamp": "2025-09-18T14:15:52.044808",
+            "device": "/tmp/tmppiuf5l5m",
+            "sanitization_type": "PURGE",
+            "device_category": "HARD_DISK_DRIVE",
+            "media_type": "MAGNETIC",
+            "methods": [
+              "triple_overwrite"
+            ],
+            "duration_minutes": 0.003791634241739909,
+            "verification": {
+              "method": "PURGE",
+              "verified": true,
+              "samples_checked": 100,
+              "residual_data_found": false
+            },
+            "compliance_level": "COMPLIANT",
+            "notes": [
+              "Data removed using dedicated sanitize commands",
+              "Infeasible to recover using state-of-art techniques"
+            ]
+          }
+        }
+      },
+      "overall_compliance": true
+    }
+  ],
+  "summary": {
+    "reusable_algorithm": {
+      "wipes_data": false,
+      "maintains_reusability": true,
+      "modes_available": 3,
+      "average_time": 0.17574230829874674
+    },
+    "destruction_algorithm": {
+      "wipes_data": true,
+      "compliance_standards": [
+        "NIST_800-88_PURGE",
+        "DOD_5220.22-M",
+        "PCI-DSS",
+        "HIPAA"
+      ],
+      "time_taken": 0.20371580123901367
+    },
+    "nist_algorithm": {
+      "wipes_data": true,
+      "levels_available": 2,
+      "compliant": true
+    }
+  }
+}

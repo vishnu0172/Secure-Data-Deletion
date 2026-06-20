@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sih-secure-data-wiping"
+version = "1.0.0"
+description = "Secure Data Wiping for Sustainable E-Waste Management - SIH Project"
+readme = "README.md"
+requires-python = ">=3.8"
+license = {text = "MIT"}
+authors = [
+    {name = "SIH Team"}
+]
+
+dependencies = [
+    "PyQt6>=6.5.0",
+    "psutil>=5.9.0",
+    "qrcode[pil]>=7.4",
+    "Pillow>=10.0.0",
+    "numpy>=1.24.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-mock>=3.11.0",
+    "pytest-qt>=4.2.0",
+    "black>=23.0.0",
+    "flake8>=6.0.0",
+]
+windows = [
+    "pywin32>=305",
+    "wmi>=1.5.1",
+]
+build = [
+    "pyinstaller>=5.13.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = [
+    "New-Algorithm",
+    "Desktop-Application/tests",
+]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+
+[tool.black]
+line-length = 100
+target-version = ["py38"]

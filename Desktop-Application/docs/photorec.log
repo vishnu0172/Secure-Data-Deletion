@@ -1,0 +1,71 @@
+Failed to set locale, using default 'C'.
+
+
+Fri Sep 12 16:11:49 2025
+Command line: PhotoRec /log /d /tmp/wipe_validation/recovery_normal_format/photorec /tmp/wipe_validation/recovery_normal_format/disk_image.dd
+
+PhotoRec 7.2, Data Recovery Utility, February 2024
+Christophe GRENIER <grenier@cgsecurity.org>
+https://www.cgsecurity.org
+OS: Linux, kernel 6.16.3-arch1-1 (#1 SMP PREEMPT_DYNAMIC Sat, 23 Aug 2025 15:32:49 +0000) x86_64
+Compiler: GCC 14.2
+ext2fs lib: 1.47.3, ntfs lib: libntfs-3g, ewf lib: none, libjpeg: libjpeg-turbo-3.0.4, curses lib: ncurses 6.5
+Failed to set locale, using default 'C'.
+
+
+Fri Sep 12 16:19:10 2025
+Command line: PhotoRec /log /d /tmp/wipe_validation/recovery_normal_format/photorec /tmp/wipe_validation/recovery_normal_format/disk_image.dd
+
+PhotoRec 7.2, Data Recovery Utility, February 2024
+Christophe GRENIER <grenier@cgsecurity.org>
+https://www.cgsecurity.org
+OS: Linux, kernel 6.16.3-arch1-1 (#1 SMP PREEMPT_DYNAMIC Sat, 23 Aug 2025 15:32:49 +0000) x86_64
+Compiler: GCC 14.2
+ext2fs lib: 1.47.3, ntfs lib: libntfs-3g, ewf lib: none, libjpeg: libjpeg-turbo-3.0.4, curses lib: ncurses 6.5
+Hard disk list
+Disk /tmp/wipe_validation/recovery_normal_format/disk_image.dd - 104 MB / 100 MiB - CHS 13 255 63 (RO), sector size=512
+
+Can't open photorec.ses file: No such file or directory
+PhotoRec exited normally.
+Failed to set locale, using default 'C'.
+
+
+Fri Sep 12 16:19:15 2025
+Command line: PhotoRec /log /d /tmp/wipe_validation/recovery_normal_format/photorec /tmp/wipe_validation/recovery_normal_format/disk_image.dd
+
+PhotoRec 7.2, Data Recovery Utility, February 2024
+Christophe GRENIER <grenier@cgsecurity.org>
+https://www.cgsecurity.org
+OS: Linux, kernel 6.16.3-arch1-1 (#1 SMP PREEMPT_DYNAMIC Sat, 23 Aug 2025 15:32:49 +0000) x86_64
+Compiler: GCC 14.2
+ext2fs lib: 1.47.3, ntfs lib: libntfs-3g, ewf lib: none, libjpeg: libjpeg-turbo-3.0.4, curses lib: ncurses 6.5
+Hard disk list
+Disk /tmp/wipe_validation/recovery_normal_format/disk_image.dd - 104 MB / 100 MiB - CHS 13 255 63 (RO), sector size=512
+
+Can't open photorec.ses file: No such file or directory
+Partition table type (auto): None
+Filesystem created: Fri Sep 12 16:19:01 2025
+     Unknown                  0   0  1    12 190 50     204800 [Whole disk]
+   P ext4                     0   0  1    12 190 50     204800
+     ext4 blocksize=4096 Large_file Sparse_SB, 104 MB / 100 MiB
+SIGINT detected! PhotoRec has been killed.
+
+SIGINT detected! PhotoRec has been killed.
+Failed to set locale, using default 'C'.
+
+
+Fri Sep 12 16:23:40 2025
+Command line: PhotoRec /log /d /tmp/wipe_validation/recovery_normal_format/photorec /tmp/wipe_validation/recovery_normal_format/disk_image.dd
+
+PhotoRec 7.2, Data Recovery Utility, February 2024
+Christophe GRENIER <grenier@cgsecurity.org>
+https://www.cgsecurity.org
+OS: Linux, kernel 6.16.3-arch1-1 (#1 SMP PREEMPT_DYNAMIC Sat, 23 Aug 2025 15:32:49 +0000) x86_64
+Compiler: GCC 14.2
+ext2fs lib: 1.47.3, ntfs lib: libntfs-3g, ewf lib: none, libjpeg: libjpeg-turbo-3.0.4, curses lib: ncurses 6.5
+Hard disk list
+Disk /tmp/wipe_validation/recovery_normal_format/disk_image.dd - 104 MB / 100 MiB - CHS 13 255 63 (RO), sector size=512
+
+Can't open photorec.ses file: No such file or directory
+SIGHUP detected! PhotoRec has been killed.
+SIGTERM detected! PhotoRec has been killed.

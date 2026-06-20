@@ -1,0 +1,20 @@
+{
+  "standard": "NIST SP 800-88 Rev 1",
+  "version": "1.0",
+  "timestamp": "2025-09-12T09:13:09.234069",
+  "device": "/home/Naveen/wipe_tests/demo_0.1GB_ssd.img",
+  "sanitization_level": "Clear",
+  "method": "single_overwrite",
+  "passes": 1,
+  "duration": "0.1 seconds",
+  "verification": {
+    "method": "sampling",
+    "samples": 10,
+    "passed": true,
+    "hash": "a46922d4dc5deb8c30d9f3e3fcb757bc2816abd17c8ec31d5a1a1b492fb2ca8e"
+  },
+  "compliance_statement": "This device has been sanitized using NIST Clear level procedures. The sanitization consisted of a single overwrite pass with pattern data.",
+  "certifying_software": "NIST-Compliant SecureProofWipe",
+  "guidance": "Suitable for data that is not considered sensitive. Protects against simple keyboard attacks.",
+  "signature": "c2de8dd5707b294223efebf97986cc54c7ff0404802dfe721ee30b3f46005b29bb8db1fa1e6c576b80dac24d9f52cd55364f381bc2b54cdc804fff48fbbcf308"
+}

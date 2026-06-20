@@ -1,0 +1,16 @@
+{
+  "device": "/dev/sda",
+  "start_time": "2025-09-19T13:49:11.207439",
+  "device_type": "HDD_SATA",
+  "destruction_methods": [
+    "nist"
+  ],
+  "areas_destroyed": [],
+  "success": true,
+  "time_taken": 0.00036907196044921875,
+  "compliance": [
+    "PCI-DSS",
+    "HIPAA"
+  ],
+  "certificate": "CERT-B1ACEA3BAF503CB7"
+}

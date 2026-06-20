@@ -1,0 +1,28 @@
+# SIH Secure Data Wiping - All Python Dependencies
+# Install with: pip install -r requirements.txt
+
+# === Core GUI (Desktop Application) ===
+PyQt6>=6.5.0
+PyQt6-Qt6>=6.5.0
+
+# === Windows-specific ===
+pywin32>=305; sys_platform == 'win32'
+wmi>=1.5.1; sys_platform == 'win32'
+
+# === Algorithm dependencies ===
+qrcode[pil]>=7.4
+Pillow>=10.0.0
+numpy>=1.24.0
+psutil>=5.9.0
+
+# === Testing ===
+pytest>=7.4.0
+pytest-mock>=3.11.0
+pytest-qt>=4.2.0
+
+# === Build/Packaging ===
+pyinstaller>=5.13.0
+
+# === Dev tools ===
+black>=23.0.0
+flake8>=6.0.0
